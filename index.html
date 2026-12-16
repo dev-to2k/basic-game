@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Firefly Lotus Night</title>
+<script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
+<style>
+:root{color-scheme:dark;--line:#2a3170;--ink:#f4f0ff;--dim:#aeb1db;--glow:#ffe46b;--pink:#ff7aa8;--px:ui-monospace,"Cascadia Mono","Consolas","Menlo","Courier New",monospace;--ui:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;width:100vw;height:100vh;overflow:hidden;background:#000}
+body{display:grid;place-items:center;color:var(--ink);font:16px/1.4 var(--ui);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#wrap{position:relative;width:min(100vw,100vh);height:min(100vw,100vh);overflow:hidden;background:#05061a;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
+#hud{position:absolute;top:0;left:0;right:0;display:flex;gap:2vmin;align-items:center;padding:1.8vmin 2.2vmin;font:bold max(14px,4.4vmin)/1 var(--px);pointer-events:none;text-shadow:0 1px 0 #000}
+#hud b{color:var(--glow)}
+.bar{flex:1;max-width:45%;height:max(8px,2.4vmin);border:2px solid rgba(255,255,255,.25);border-radius:7px;background:rgba(0,0,0,.5);overflow:hidden}
+#lb{height:100%;width:100%;background:linear-gradient(90deg,#ff9f45,#ffe46b);transition:background .2s}
+#lb.low{background:linear-gradient(90deg,#ff4b5c,#ff8b5c)}
+#combo{color:var(--pink)}
+#dash{position:absolute;right:3vmin;bottom:3vmin;width:max(56px,15vmin);height:max(56px,15vmin);border-radius:50%;border:3px solid rgba(255,228,107,.55);background:rgba(11,14,42,.72);color:var(--glow);font:bold max(14px,4vmin)/1 var(--px);display:none;touch-action:none}
+#dash:active{background:rgba(255,228,107,.25)}
+@media(pointer:coarse){#dash{display:block}}
+#snd{position:absolute;z-index:1;left:3vmin;bottom:3vmin;padding:1vmin 2.4vmin;min-height:32px;border-radius:8px;border:1px solid var(--line);background:rgba(11,14,42,.72);color:var(--dim);font:max(12px,2.8vmin)/1 var(--ui)}
+.ov{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;gap:max(6px,1.8vmin);background:rgba(5,6,26,.72);padding:3vmin}
+.ov h2{font:bold max(24px,8vmin)/1 var(--px);margin:0;color:var(--glow);text-shadow:0 0 16px rgba(255,228,107,.5)}
+.ov p{margin:0;max-width:36ch;font-size:max(13px,3.4vmin)}
+.ov .big{font:bold max(24px,8vmin)/1 var(--px);color:var(--pink)}
+.ov small{color:var(--dim);font-size:max(11px,2.8vmin);max-width:44ch}
+.ht{display:none}
+@media(pointer:coarse){.hk{display:none}.ht{display:block}}
+button{font:inherit;cursor:pointer}
+.go{font:bold max(15px,3.8vmin) var(--ui);padding:1.8vmin 6vmin;min-height:40px;border-radius:999px;border:0;background:var(--glow);color:#1a1230;box-shadow:0 0 22px rgba(255,228,107,.45)}
+#bRevive{background:var(--pink)}
+.go:disabled{opacity:.5;cursor:default}
+button:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body oncontextmenu="return false">
+<div id="wrap">
+  <canvas id="cv" width="256" height="256" aria-label="Firefly Lotus Night game screen" data-i18n-aria="canvasLabel"></canvas>
+  <div id="hud" aria-live="off">
+    <span>✦ <b id="sc">0</b></span>
+    <div class="bar" title="Light" data-i18n-title="lightLabel"><div id="lb"></div></div>
+    <span id="combo"></span>
+    <span id="tm">0s</span>
+  </div>
+  <button id="dash" aria-label="Dash" data-i18n="dashBtn" data-i18n-aria="dashLabel">DASH</button>
+  <div class="ov" id="ovStart">
+    <h2 data-i18n="startTitle">Firefly Lotus Night</h2>
+    <p data-i18n="startText">Fly to the shimmering lotus to light its lantern. Collect light drops so your glow never fades.</p>
+    <button class="go" id="bStart" data-i18n="startBtn">Start</button>
+    <small id="bestS"></small>
+    <small class="hk" data-i18n="hintKeys">Move: WASD or arrow keys, or the mouse. Dash: Space or click. Pause: P or Esc. Mute/unmute: M.</small>
+    <small class="ht" data-i18n="hintTouch">Drag anywhere on the play area to move. Dash: tap the DASH button.</small>
+  </div>
+  <div class="ov" id="ovPause" hidden>
+    <h2 data-i18n="pauseTitle">Paused</h2>
+    <button class="go" id="bResume" data-i18n="resumeBtn">Resume</button>
+  </div>
+  <div class="ov" id="ovOver" hidden>
+    <h2 data-i18n="overTitle">Your light went out</h2>
+    <div class="big" id="fScore">0</div>
+    <p id="fInfo"></p>
+    <button class="go" id="bRevive" data-i18n="reviveBtn" hidden>Revive (watch ad)</button>
+    <small id="adMsg" data-i18n="adUnavailable" hidden>No ad available right now.</small>
+    <button class="go" id="bAgain" data-i18n="againBtn">Play again</button>
+    <small id="fBest"></small>
+  </div>
+  <button id="snd">Sound: on</button>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
